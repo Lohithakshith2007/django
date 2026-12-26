@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from django.http import HttpResponse,JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+import json
 
 # Create your views here.
 def students(request):
@@ -12,7 +13,20 @@ def students(request):
 @csrf_exempt
 def create_student(request):
     if request.method == 'POST':
-        name = request.GET.get('name')
-        age = request.GET.get('age')
-        return JsonResponse({"message": f"Student {name} of age {age} created successfully."}, status=201)
+        try:
+            data=json.loads(request.body)
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Invalid JSON"},status=400)
+
+        name = data.get("name")
+        age = data.get("age")
+
+        if name is None or age is None:
+            return JsonResponse(
+                {"error": f"Missing required fields"}, 
+                status=400
+            )
+
+        return JsonResponse({"message": "Student received","name": name,"age": age}, status=201)
+    
     return JsonResponse({"error": "Invalid request method. Use POST."}, status=405)
