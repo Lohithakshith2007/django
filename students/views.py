@@ -1,16 +1,18 @@
 from django.shortcuts import render
 from django.http import HttpResponse,JsonResponse
+from django.views.decorators.csrf import csrf_exempt
 
 # Create your views here.
 def students(request):
-    students={"students": ["Alice", "Bob", "Charlie"]}
-    return JsonResponse(students,status=200)
+    name=request.GET.get('name')
+    if name is not None:
+        return JsonResponse({"received name":name},status=200)
+    return JsonResponse({"error":"name parameter is missing"},status=400)
 
-def students_id(request, student_id):
-    if student_id >=100 :
-        return JsonResponse({"message": "Student not found"},status=404)
-    return JsonResponse({"student_id": student_id, "name": "Lohith"},status=200)
-
+@csrf_exempt
 def create_student(request):
-    return JsonResponse({"message": "Student created successfully"},status=201)
-
+    if request.method == 'POST':
+        name = request.GET.get('name')
+        age = request.GET.get('age')
+        return JsonResponse({"message": f"Student {name} of age {age} created successfully."}, status=201)
+    return JsonResponse({"error": "Invalid request method. Use POST."}, status=405)
