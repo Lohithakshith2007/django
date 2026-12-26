@@ -1,14 +1,16 @@
 from django.shortcuts import render
-from django.http import HttpResponse
-from django.urls import reverse
+from django.http import HttpResponse,JsonResponse
 
 # Create your views here.
 def students(request):
-    return HttpResponse(f"all students")
+    students={"students": ["Alice", "Bob", "Charlie"]}
+    return JsonResponse(students,status=200)
 
 def students_id(request, student_id):
-    url=reverse("student_id", kwargs={"student_id": student_id})
-    return HttpResponse(f"Student ID: {student_id} and the URL is {url}")
+    if student_id >=100 :
+        return JsonResponse({"message": "Student not found"},status=404)
+    return JsonResponse({"student_id": student_id, "name": "Lohith"},status=200)
 
-def profile(request, name):
-    return HttpResponse(f"Welcome {name}")
+def create_student(request):
+    return JsonResponse({"message": "Student created successfully"},status=201)
+
